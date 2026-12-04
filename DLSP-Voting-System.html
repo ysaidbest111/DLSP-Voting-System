@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dalubhasaan ng Lunsod ng San Pablo — Official Voting System</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Playfair Display for elegant accents -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --pink-bg: #fff5f8;
+            --pink-soft: #ffe4ec;
+            --pink-ribbon: #ffb3c6;
+            --pink-accent: #ff6996;
+            --pink-deep: #d81b60;
+            --pink-border: #f8bbd0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--pink-bg);
+            background-image: 
+                radial-gradient(at 15% 15%, rgba(255, 182, 193, 0.35) 0px, transparent 50%),
+                radial-gradient(at 85% 20%, rgba(255, 228, 236, 0.6) 0px, transparent 50%),
+                radial-gradient(at 50% 85%, rgba(255, 192, 203, 0.3) 0px, transparent 55%);
+            min-height: 100vh;
+            color: #4a1525;
+            overflow-x: hidden;
+        }
+
+        .font-serif-title {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Coquette Ribbon Stitch Border */
+        .ribbon-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border: 1.5px solid #f8bbd0;
+            box-shadow: 0 10px 30px -5px rgba(216, 27, 96, 0.08), 0 4px 10px -2px rgba(255, 105, 150, 0.05);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .ribbon-card:hover {
+            box-shadow: 0 14px 35px -5px rgba(216, 27, 96, 0.13);
+        }
+
+        .ribbon-divider {
+            height: 2px;
+            background: repeating-linear-gradient(
+                90deg,
+                #f48fb1,
+                #f48fb1 8px,
+                transparent 8px,
+                transparent 14px
+            );
+        }
+
+        /* Floating Hearts Animation */
+        @keyframes floatHeart {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(4deg); }
+        }
+
+        .animate-float {
+            animation: floatHeart 4.5s ease-in-out infinite;
+        }
+
+        .animate-float-delayed {
+            animation: floatHeart 5.5s ease-in-out 1.5s infinite;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #fff0f5;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #f48fb1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ec407a;
+        }
+
+        /* Smooth Progress Bar */
+        .vote-bar-fill {
+            transition: width 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Guarantee all interactive controls remain clickable above decorative layers */
+        button, a, input, select, textarea {
+            pointer-events: auto;
+        }
+        button:not(:disabled) {
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-pink-200 selection:text-pink-900">
+
+    <!-- Decorative Floating SVG Hearts & Ribbons Background -->
+    <div class="fixed inset-0 pointer-events-none select-none overflow-hidden z-0 opacity-45" aria-hidden="true">
+        </svg>
+        <svg class="absolute bottom-28 right-16 w-9 h-9 text-pink-300 animate-float" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+    </div>
+
+    <!-- Custom Toast Notification Container (Replaces alert()) -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Custom Confirmation Modal (Replaces confirm()) -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-pink-950/40 backdrop-blur-sm p-4">
+        <div class="ribbon-card rounded-3xl max-w-md w-full p-6 sm:p-7 relative overflow-hidden transform transition-all">
+            <div class="flex items-center justify-center mb-4">
+                <!-- Coquette Bow SVG -->
+                <svg class="w-14 h-9 text-pink-500" viewBox="0 0 120 70" fill="none">
+                    <path d="M60 35 C42 10, 10 10, 15 35 C20 55, 45 45, 60 35 Z" fill="#ffb3c6" stroke="#d81b60" stroke-width="2.5"/>
+                    <path d="M60 35 C78 10, 110 10, 105 35 C100 55, 75 45, 60 35 Z" fill="#ffb3c6" stroke="#d81b60" stroke-width="2.5"/>
+                    <path d="M55 38 L38 65 L48 62 L58 42" fill="#ff8fab" stroke="#d81b60" stroke-width="2" stroke-linejoin="round"/>
+                    <path d="M65 38 L82 65 L72 62 L62 42" fill="#ff8fab" stroke="#d81b60" stroke-width="2" stroke-linejoin="round"/>
+                    <rect x="52" y="27" width="16" height="16" rx="6" fill="#ff6996" stroke="#d81b60" stroke-width="2.5"/>
+                </svg>
+            </div>
+            <h3 id="confirm-title" class="text-xl font-bold text-center text-pink-900 mb-2">Confirm Action</h3>
+            <p id="confirm-message" class="text-sm text-center text-pink-700 mb-6 leading-relaxed">Are you sure you want to proceed?</p>
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button id="confirm-cancel-btn" class="flex-1 py-2.5 px-4 rounded-2xl border border-pink-300 text-pink-700 font-semibold hover:bg-pink-50 transition">
+                    Cancel
+                </button>
+                <button id="confirm-ok-btn" class="flex-1 py-2.5 px-4 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-600 text-white font-semibold shadow-md hover:from-pink-600 hover:to-rose-700 transition">
+                    Confirm
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header & Top Ribbon Banner -->
+    <header class="relative z-20 border-b border-pink-200/80 bg-white/85 backdrop-blur-md sticky top-0">
+        <!-- Delicate Ribbon Trim -->
+        <div class="h-2 w-full bg-gradient-to-r from-pink-300 via-rose-400 to-pink-300 pointer-events-none"></div>
+        
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                <!-- Institution Branding -->
+                <div class="flex items-center gap-3.5 text-center md:text-left">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-200 to-rose-300 border-2 border-pink-400 flex items-center justify-center shadow-sm shrink-0 relative">
+                        <!-- Heart + Ribbon Emblem -->
+                        <svg class="w-7 h-7 text-rose-700" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                        <span class="absolute -top-1.5 -right-1.5 text-xs">🎀</span>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-center md:justify-start gap-2">
+                            <span class="text-[11px] font-bold uppercase tracking-widest text-rose-600 bg-pink-100 px-2.5 py-0.5 rounded-full border border-pink-200">
+                                Official Student Election Portal
+                            </span>
+                            <span id="sync-status-badge" class="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                Connecting...
+                            </span>
+                        </div>
+                        <h1 class="font-serif-title text-xl sm:text-2xl font-bold text-pink-950 tracking-tight mt-0.5">
+                            Dalubhasaan ng Lunsod ng San Pablo
+                        </h1>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs (3 Distinct Portals) -->
+                <nav class="flex flex-wrap items-center justify-center gap-2 bg-pink-100/80 p-1.5 rounded-2xl border border-pink-200 w-full md:w-auto">
+                    <button onclick="switchTab('voter')" id="tab-voter" class="nav-tab flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-white text-rose-700 shadow-sm">
+                        <i data-lucide="heart-handshake" class="w-4 h-4"></i>
+                        <span>Student Voter</span>
+                    </button>
+                    <button onclick="switchTab('tally')" id="tab-tally" class="nav-tab flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all text-pink-800 hover:bg-white/60">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                        <span>Live Tally</span>
+                    </button>
+                    <button onclick="switchTab('admin')" id="tab-admin" class="nav-tab flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all text-pink-800 hover:bg-white/60">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                        <span>Admin</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Application Content -->
+    <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-8">
+
+        <!-- ========================================================= -->
+        <!-- PORTAL 1: STUDENT VOTER PORTAL (LOGIN + BALLOT)           -->
+        <!-- ========================================================= -->
+        <section id="view-voter" class="space-y-6">
+            
+            <!-- Student Auth Card (Shown when NOT logged in) -->
+            <div id="student-auth-container" class="max-w-md mx-auto">
+                <div class="ribbon-card rounded-3xl p-6 sm:p-8 relative overflow-hidden">
+                    <!-- Decorative Top Bow -->
+                    <div class="flex justify-center mb-3">
+                        <svg class="w-20 h-11" viewBox="0 0 120 70" fill="none">
+                            <path d="M60 35 C42 10, 10 10, 15 35 C20 55, 45 45, 60 35 Z" fill="#ffc2d1" stroke="#e11d48" stroke-width="2.5"/>
+                            <path d="M60 35 C78 10, 110 10, 105 35 C100 55, 75 45, 60 35 Z" fill="#ffc2d1" stroke="#e11d48" stroke-width="2.5"/>
+                            <path d="M55 38 L38 65 L48 62 L58 42" fill="#ff8fab" stroke="#e11d48" stroke-width="2" stroke-linejoin="round"/>
+                            <path d="M65 38 L82 65 L72 62 L62 42" fill="#ff8fab" stroke="#e11d48" stroke-width="2" stroke-linejoin="round"/>
+                            <rect x="52" y="27" width="16" height="16" rx="6" fill="#fb6f92" stroke="#e11d48" stroke-width="2.5"/>
+                        </svg>
+                    </div>
+
+                    <h2 class="font-serif-title text-2xl font-bold text-center text-pink-950">DLSP Student Voter Portal</h2>
+                    <p class="text-sm text-center text-pink-700 mt-1 mb-6">
+                        Sign in or register with your Student ID Number to cast your official ballot.
+                    </p>
+
+                    <!-- Toggle Login / Register Mode -->
+                    <div class="grid grid-cols-2 gap-2 bg-pink-100/80 p-1 rounded-2xl mb-6 border border-pink-200">
+                        <button type="button" id="btn-mode-login" onclick="setStudentAuthMode('login')" class="py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-rose-700 shadow-sm transition">
+                            Student Login
+                        </button>
+                        <button type="button" id="btn-mode-register" onclick="setStudentAuthMode('register')" class="py-2 rounded-xl text-xs sm:text-sm font-semibold text-pink-700 hover:text-rose-700 transition">
+                            First-Time Register
+                        </button>
+                    </div>
+
+                    <form id="student-auth-form" onsubmit="handleStudentAuth(event)" class="space-y-4">
+                        <div id="student-name-field" class="hidden">
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-pink-900 mb-1.5">Full Name (Optional)</label>
+                            <div class="relative">
+                                <i data-lucide="user" class="w-4 h-4 text-pink-400 absolute left-3.5 top-3.5"></i>
+                                <input type="text" id="student-fullname" maxlength="60" placeholder="e.g., Maria Clara Santos"
+                                    class="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-pink-200 bg-pink-50/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-pink-400 text-sm text-pink-950 placeholder-pink-300">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-pink-900 mb-1.5">Student ID Number *</label>
+                            <div class="relative">
+                                <i data-lucide="id-card" class="w-4 h-4 text-pink-400 absolute left-3.5 top-3.5"></i>
+                                <input type="text" id="student-id-input" required maxlength="25" placeholder="e.g., 2023-00145"
+                                    class="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-pink-200 bg-pink-50/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-pink-400 text-sm text-pink-950 placeholder-pink-300">
+                            </div>
+                            <p class="text-[11px] text-pink-600 mt-1">Alphanumeric & hyphens allowed (e.g., 25-19720).</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-pink-900 mb-1.5">Account Password *</label>
+                            <div class="relative">
+                                <i data-lucide="lock" class="w-4 h-4 text-pink-400 absolute left-3.5 top-3.5"></i>
+                                <input type="password" id="student-password-input" required minlength="4" maxlength="40" placeholder="Enter your password"
+                                    class="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-pink-200 bg-pink-50/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-pink-400 text-sm text-pink-950 placeholder-pink-300">
+                            </div>
+                        </div>
+
+                        <button type="submit" id="student-auth-submit" class="w-full py-3 px-5 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-pink-600 text-white font-semibold text-sm shadow-md hover:shadow-lg hover:from-pink-600 hover:to-rose-700 transition flex items-center justify-center gap-2 mt-2">
+                            <i data-lucide="heart" class="w-4 h-4 fill-current"></i>
+                            <span id="student-auth-btn-text">Access Official Ballot</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Student Voting Ballot (Shown when logged in) -->
+            <div id="student-ballot-container" class="hidden space-y-6">
+                <!-- Logged-in Student Banner -->
+                <div class="ribbon-card rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-3.5 text-center sm:text-left">
+                        <div class="w-12 h-12 rounded-2xl bg-pink-100 border border-pink-300 flex items-center justify-center text-rose-600 font-bold text-lg shrink-0">
+                            🎀
+                        </div>
+                        <div>
+                            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                                <span class="text-xs font-bold uppercase tracking-wider text-rose-600">Authenticated Voter</span>
+                                <span id="logged-student-id-badge" class="text-xs font-mono bg-pink-100 text-pink-900 px-2.5 py-0.5 rounded-full border border-pink-200">ID: ---</span>
+                            </div>
+                            <h2 id="logged-student-greeting" class="text-lg sm:text-xl font-bold text-pink-950 mt-0.5">Welcome, Student!</h2>
+                            <p class="text-xs text-pink-700">You may cast <strong>one (1) vote per category</strong>. Your choices synchronize immediately.</p>
+                        </div>
+                    </div>
+                    <button onclick="logoutStudent()" class="px-4 py-2.5 rounded-2xl border border-pink-300 bg-white text-pink-800 hover:bg-pink-50 text-xs sm:text-sm font-semibold flex items-center gap-2 transition shrink-0">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        <span>Sign Out</span>
+                    </button>
+                </div>
+
+                <!-- Dynamic Categories & Candidates Ballot Grid -->
+                <div id="voter-categories-list" class="space-y-6">
+                    <!-- Populated dynamically via Firestore real-time listener -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PORTAL 2: PUBLIC LIVE TALLY MONITOR (READ-ONLY)           -->
+        <!-- ========================================================= -->
+        <section id="view-tally" class="hidden space-y-6">
+            <div class="ribbon-card rounded-3xl p-6 sm:p-7 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-rose-600 bg-pink-100 px-3 py-1 rounded-full border border-pink-200 mb-2">
+                        <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+                        Real-Time Public Tally Monitor
+                    </div>
+                    <h2 class="font-serif-title text-2xl sm:text-3xl font-bold text-pink-950">Live Election Results</h2>
+                    <p class="text-sm text-pink-700 mt-1">
+                        Read-only live transparency board for Dalubhasaan ng Lunsod ng San Pablo.
+                    </p>
+                </div>
+                <div class="flex items-center gap-3 bg-pink-50/90 border border-pink-200 px-5 py-3.5 rounded-2xl">
+                    <div class="text-center">
+                        <span class="block text-xs font-semibold uppercase tracking-wider text-pink-600">Total Votes Cast</span>
+                        <span id="public-total-votes" class="text-2xl sm:text-3xl font-extrabold text-rose-600">0</span>
+                    </div>
+                    <div class="h-8 w-px bg-pink-200 mx-1"></div>
+                    <div class="text-center">
+                        <span class="block text-xs font-semibold uppercase tracking-wider text-pink-600">Categories</span>
+                        <span id="public-total-categories" class="text-2xl sm:text-3xl font-extrabold text-pink-900">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="public-tally-list" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Populated dynamically via Firestore real-time listener -->
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PORTAL 3: ADMIN DASHBOARD (PASSWORD PROTECTED)            -->
+        <!-- ========================================================= -->
+        <section id="view-admin" class="hidden space-y-6">
+            
+            <!-- Admin Lock Screen -->
+            <div id="admin-lock-screen" class="max-w-md mx-auto">
+                <div class="ribbon-card rounded-3xl p-6 sm:p-8 text-center">
+                    <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-pink-200 to-rose-300 border-2 border-pink-400 flex items-center justify-center text-rose-700 mb-4 shadow-sm">
+                        <i data-lucide="key-round" class="w-8 h-8"></i>
+                    </div>
+                    <h2 class="font-serif-title text-2xl font-bold text-pink-950">DLSP Election Committee</h2>
+                    <p class="text-sm text-pink-700 mt-1 mb-6">
+                        Restricted access. Enter the official administrator password to manage candidates and monitor election telemetry.
+                    </p>
+                    <form onsubmit="handleAdminLogin(event)" class="space-y-4 text-left">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-pink-900 mb-1.5">Admin Passcode</label>
+                            <div class="relative">
+                                <i data-lucide="shield" class="w-4 h-4 text-pink-400 absolute left-3.5 top-3.5"></i>
+                                <input type="password" id="admin-password-input" required placeholder="Enter admin password"
+                                    class="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-pink-200 bg-pink-50/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-pink-400 text-sm text-pink-950">
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full py-3 px-5 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-600 text-white font-semibold text-sm shadow-md hover:from-rose-600 hover:to-pink-700 transition flex items-center justify-center gap-2">
+                            <i data-lucide="unlock" class="w-4 h-4"></i>
+                            <span>Unlock Admin Console</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Admin Unlocked Workspace -->
+            <div id="admin-dashboard-content" class="hidden space-y-6">
+                
+                <!-- Admin Header & Quick Actions -->
+                <div class="ribbon-card rounded-3xl p-6 flex flex-col lg:flex-row items-center justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-white bg-rose-600 px-2.5 py-0.5 rounded-full">Admin Authenticated</span>
+                            <span class="text-xs font-medium text-pink-700">DLSP Election Control</span>
+                        </div>
+                        <h2 class="font-serif-title text-2xl font-bold text-pink-950 mt-1">Election Management & Live Telemetry</h2>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-center gap-2.5">
+                        <button onclick="toggleCppModal(true)" class="px-4 py-2.5 rounded-2xl bg-pink-100 hover:bg-pink-200 text-pink-900 border border-pink-300 text-xs sm:text-sm font-semibold flex items-center gap-2 transition">
+                            <i data-lucide="code-2" class="w-4 h-4 text-rose-600"></i>
+                            <span>C++ OOP & AVL Source Code</span>
+                        </button>
+                        <button onclick="confirmFactoryReset()" class="px-4 py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-300 text-xs sm:text-sm font-semibold flex items-center gap-2 transition">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            <span>Reset Everything</span>
+                        </button>
+                        <button onclick="lockAdmin()" class="px-4 py-2.5 rounded-2xl border border-pink-300 bg-white hover:bg-pink-50 text-pink-800 text-xs sm:text-sm font-semibold flex items-center gap-2 transition">
+                            <i data-lucide="lock" class="w-4 h-4"></i>
+                            <span>Lock</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Summary Stats Row -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="ribbon-card rounded-2xl p-4 sm:p-5">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-pink-600">Positions / Categories</span>
+                        <div id="admin-stat-categories" class="text-2xl sm:text-3xl font-extrabold text-pink-950 mt-1">0</div>
+                    </div>
+                    <div class="ribbon-card rounded-2xl p-4 sm:p-5">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-pink-600">Total Candidates</span>
+                        <div id="admin-stat-candidates" class="text-2xl sm:text-3xl font-extrabold text-rose-600 mt-1">0</div>
+                    </div>
+                    <div class="ribbon-card rounded-2xl p-4 sm:p-5">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-pink-600">Registered Voters</span>
+                        <div id="admin-stat-voters" class="text-2xl sm:text-3xl font-extrabold text-pink-950 mt-1">0</div>
+                    </div>
+                    <div class="ribbon-card rounded-2xl p-4 sm:p-5">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-pink-600">Total Ballots Cast</span>
+                        <div id="admin-stat-votes" class="text-2xl sm:text-3xl font-extrabold text-rose-600 mt-1">0</div>
+                    </div>
+                </div>
+
+                <!-- Two-Column Management Forms: Add Category & Add Candidate -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    
+                    <!-- Form 1: Add New Position / Category -->
+                    <div class="ribbon-card rounded-3xl p-6">
+                        <div class="flex items-center gap-2.5 mb-4">
+                            <div class="w-9 h-9 rounded-xl bg-pink-100 text-rose-600 flex items-center justify-center">
+                                <i data-lucide="folder-plus" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-lg text-pink-950">1. Add Election Category</h3>
+                                <p class="text-xs text-pink-700">Create a position (e.g., SSC President, Vice President)</p>
+                            </div>
+                        </div>
+                        <form onsubmit="handleAddCategory(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-pink-900 mb-1.5">Position / Category Title *</label>
+                                <input type="text" id="new-category-name" required maxlength="60" placeholder="e.g., Student Council President"
+                                    class="w-full px-4 py-2.5 rounded-2xl border border-pink-200 bg-pink-50/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-pink-400 text-sm text-pink-950">
+                            </div>
+                            <button type="submit" class="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 text-white font-semibold text-sm shadow-sm hover:from-pink-600 hover:to-rose-600 transition flex items-center justify-center gap-2">
+                                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                                <span>Add Category</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Form 2: Add Candidate / Participant -->
+                    <div class="ribbon-card rounded-3xl p-6">
+                        <div class="flex items-center gap-2.5 mb-4">
+                            <div class="w-9 h-9 rounded-xl bg-pink-100 text-rose-600 flex items-center justify-center">
+                                <i data-lucide="user-plus" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-lg text-pink-950">2. Add Candidate</h3>
+                                <p class="text-xs text-pink-700">Assign a participant to an existing election category</p>
+                            </div>
+                        </div>
+                        <form onsubmit="handleAddCandidate(event)" class="space-y-3.5">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-pink-900 mb-1">Select Category *</label>
+                                <select id="candidate-category-select" required
+                                    class="w-full px-4 py-2.5 rounded-2xl border border-pink-200 bg-pink-50/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-pink-400 text-sm text-pink-950">
+                                    <option value="">-- Create a Category First --</option>
+                                </select>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase tracking-wider text-pink-900 mb-1">Candidate Name *</label>
+                                    <input type="text" id="new-candidate-name" required maxlength="60" placeholder="e.g., Juan Dela Cruz"
+                                        class="w-full px-4 py-2.5 rounded-2xl border border-pink-200 bg-pink-50/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-pink-400 text-sm text-pink-950">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase tracking-wider text-pink-900 mb-1">Partylist / Course</label>
+                                    <input type="text" id="new-candidate-party" maxlength="50" placeholder="e.g., BSCS / Independent"
+                                        class="w-full px-4 py-2.5 rounded-2xl border border-pink-200 bg-pink-50/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-pink-400 text-sm text-pink-950">
+                                </div>
+                            </div>
+                            <button type="submit" class="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-600 text-white font-semibold text-sm shadow-sm hover:from-rose-600 hover:to-pink-700 transition flex items-center justify-center gap-2">
+                                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                                <span>Add Candidate to Ballot</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Admin Live Categories, Candidates & Vote Progress Monitor -->
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-serif-title text-xl font-bold text-pink-950 flex items-center gap-2">
+                            <span>Live Ballot & Vote Monitoring</span>
+                            <span class="text-xs font-sans font-semibold bg-pink-100 text-rose-700 px-2.5 py-0.5 rounded-full border border-pink-200">Real-Time</span>
+                        </h3>
+                    </div>
+                    <div id="admin-categories-monitor" class="space-y-6">
+                        <!-- Dynamically rendered categories + delete buttons + candidate lists + live progress bars -->
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- ADMIN-ONLY MODAL: C++ OOP & AVL TREE SOURCE CODE (Q&A)    -->
+    <!-- ========================================================= -->
+    <div id="cpp-source-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-pink-950/50 backdrop-blur-sm p-3 sm:p-6">
+        <div class="ribbon-card rounded-3xl max-w-5xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+            <!-- Modal Header -->
+            <div class="px-6 py-4 bg-gradient-to-r from-pink-100 via-rose-100 to-pink-100 border-b border-pink-200 flex items-center justify-between gap-4">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-rose-600">Private Technical Architecture & Defense Companion</span>
+                    <h3 class="font-serif-title text-xl font-bold text-pink-950">C++ OOP & Self-Balancing AVL Tree Implementation</h3>
+                </div>
+                <button onclick="toggleCppModal(false)" class="p-2 rounded-xl bg-white/80 hover:bg-white text-pink-800 border border-pink-200 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- File Selector Tabs -->
+            <div class="px-6 py-3 bg-pink-50/90 border-b border-pink-200 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap gap-1.5" id="cpp-file-tabs">
+                    <button onclick="selectCppFile('AVLTree.h')" class="cpp-tab px-3 py-1.5 rounded-xl text-xs font-mono font-semibold bg-rose-600 text-white">AVLTree.h</button>
+                    <button onclick="selectCppFile('Entities.h')" class="cpp-tab px-3 py-1.5 rounded-xl text-xs font-mono font-semibold bg-white text-pink-800 border border-pink-200">Entities.h</button>
+                    <button onclick="selectCppFile('VotingSystem.h')" class="cpp-tab px-3 py-1.5 rounded-xl text-xs font-mono font-semibold bg-white text-pink-800 border border-pink-200">VotingSystem.h</button>
+                    <button onclick="selectCppFile('VotingSystem.cpp')" class="cpp-tab px-3 py-1.5 rounded-xl text-xs font-mono font-semibold bg-white text-pink-800 border border-pink-200">VotingSystem.cpp</button>
+                    <button onclick="selectCppFile('main.cpp')" class="cpp-tab px-3 py-1.5 rounded-xl text-xs font-mono font-semibold bg-white text-pink-800 border border-pink-200">main.cpp</button>
+                    <button onclick="selectCppFile('BUILD.md')" class="cpp-tab px-3 py-1.5 rounded-xl text-xs font-mono font-semibold bg-white text-pink-800 border border-pink-200">Build & Complexity</button>
+                </div>
+                <button onclick="copyCurrentCppCode()" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-pink-100 text-rose-700 border border-pink-300 text-xs font-semibold flex items-center gap-1.5 transition">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                    <span>Copy File</span>
+                </button>
+            </div>
+
+            <!-- Code Display Area -->
+            <div class="p-4 sm:p-6 overflow-y-auto bg-[#231118] text-pink-50 font-mono text-xs sm:text-sm leading-relaxed flex-1">
+                <pre id="cpp-code-viewer" class="whitespace-pre-wrap break-words"></pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-8 text-center text-xs text-pink-700">
+        <div class="ribbon-divider mb-5"></div>
+        <p class="font-semibold text-pink-900">Dalubhasaan ng Lunsod ng San Pablo (DLSP) — Student Election System</p>
+        <p class="mt-1 opacity-80">Synchronized Real-Time Multi-Device Ballot Engine • Encapsulated O(log n) AVL Indexing</p>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- APPLICATION LOGIC & FIREBASE REAL-TIME ENGINE             -->
+    <!-- ========================================================= -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, collection, getDocs, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // =========================================================================
+        // 1. PRIVATE ENCAPSULATED AVL TREE (SELF-BALANCING BST - O(log n))
+        //    Valid ES2022 private class fields (#) inside PrivateAVLTree
+        // =========================================================================
+        class AVLNode {
+            constructor(key, value) {
+                this.key = key;
+                this.value = value;
+                this.left = null;
+                this.right = null;
+                this.height = 1;
+            }
+        }
+
+        class PrivateAVLTree {
+            #root = null;
+            #size = 0;
+
+            #height(node) {
+                return node ? node.height : 0;
+            }
+
+            #balanceFactor(node) {
+                return node ? this.#height(node.left) - this.#height(node.right) : 0;
+            }
+
+            // Right Rotation (LL Case)
+            #rotateRight(y) {
+                const x = y.left;
+                const T2 = x.right;
+                x.right = y;
+                y.left = T2;
+                y.height = Math.max(this.#height(y.left), this.#height(y.right)) + 1;
+                x.height = Math.max(this.#height(x.left), this.#height(x.right)) + 1;
+                return x;
+            }
+
+            // Left Rotation (RR Case)
+            #rotateLeft(x) {
+                const y = x.right;
+                const T2 = y.left;
+                y.left = x;
+                x.right = T2;
+                x.height = Math.max(this.#height(x.left), this.#height(x.right)) + 1;
+                y.height = Math.max(this.#height(y.left), this.#height(y.right)) + 1;
+                return y;
+            }
+
+            #insertNode(node, key, value) {
+                if (!node) {
+                    this.#size++;
+                    return new AVLNode(key, value);
+                }
+                if (key < node.key) {
+                    node.left = this.#insertNode(node.left, key, value);
+                } else if (key > node.key) {
+                    node.right = this.#insertNode(node.right, key, value);
+                } else {
+                    node.value = value; // Update existing payload
+                    return node;
+                }
+
+                node.height = 1 + Math.max(this.#height(node.left), this.#height(node.right));
+                const balance = this.#balanceFactor(node);
+
+                // LL Rotation
+                if (balance > 1 && key < node.left.key) return this.#rotateRight(node);
+                // RR Rotation
+                if (balance < -1 && key > node.right.key) return this.#rotateLeft(node);
+                // LR Rotation
+                if (balance > 1 && key > node.left.key) {
+                    node.left = this.#rotateLeft(node.left);
+                    return this.#rotateRight(node);
+                }
+                // RL Rotation
+                if (balance < -1 && key < node.right.key) {
+                    node.right = this.#rotateRight(node.right);
+                    return this.#rotateLeft(node);
+                }
+
+                return node;
+            }
+
+            insert(key, value) {
+                this.#root = this.#insertNode(this.#root, String(key), value);
+            }
+
+            search(key) {
+                const target = String(key);
+                let current = this.#root;
+                while (current) {
+                    if (target === current.key) return current.value;
+                    current = target < current.key ? current.left : current.right;
+                }
+                return null;
+            }
+
+            clear() {
+                this.#root = null;
+                this.#size = 0;
+            }
+
+            get count() {
+                return this.#size;
+            }
+        }
+
+        // Private instances for O(log n) in-memory indexing
+        const voterAVLIndex = new PrivateAVLTree();
+        const candidateAVLIndex = new PrivateAVLTree();
+
+        // =========================================================================
+        // 2. FIREBASE CONFIGURATION & MULTI-DEVICE / CROSS-TAB REAL-TIME SYNC
+        // =========================================================================
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'dlsp-voting-system';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+        let app = null;
+        let auth = null;
+        let db = null;
+        let currentFirebaseUser = null;
+        let useCloudSync = false;
+
+        // Cross-tab BroadcastChannel for instant multi-window sync even in sandboxed previews
+        const syncChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('dlsp_voting_sync_v1') : null;
+
+        // Application Reactive State (Starts completely empty - zero built-in candidates/votes)
+        const state = {
+            categories: [],       // Array of { id, name, createdAt }
+            candidates: [],       // Array of { id, categoryId, name, party, votes, createdAt }
+            voters: [],           // Array of { studentId, fullName, passwordHash, votedCategories: {} }
+            currentStudent: null, // Currently signed-in student object
+            studentAuthMode: 'login',
+            isAdminUnlocked: false,
+            activeTab: 'voter'
+        };
+
+        // Strict Admin Credential (Verified securely inside module)
+        const ADMIN_SECRET = "dlsp_2519720";
+
+        // Collection Path Helpers (Following strict /artifacts/{appId}/public/data/... rule)
+        const getPublicCol = (colName) => collection(db, 'artifacts', appId, 'public', 'data', colName);
+        const getPublicDoc = (colName, docId) => doc(db, 'artifacts', appId, 'public', 'data', colName, docId);
+
+        function rebuildAVLIndexes() {
+            candidateAVLIndex.clear();
+            state.candidates.forEach(c => candidateAVLIndex.insert(c.id, c));
+
+            voterAVLIndex.clear();
+            state.voters.forEach(v => voterAVLIndex.insert(v.studentId, v));
+        }
+
+        function broadcastLocalState() {
+            rebuildAVLIndexes();
+            if (syncChannel) {
+                syncChannel.postMessage({
+                    type: 'STATE_SYNC',
+                    categories: state.categories,
+                    candidates: state.candidates,
+                    voters: state.voters
+                });
+            }
+            renderAllViews();
+        }
+
+        if (syncChannel) {
+            syncChannel.onmessage = (event) => {
+                if (event.data && event.data.type === 'STATE_SYNC' && !useCloudSync) {
+                    state.categories = event.data.categories || [];
+                    state.candidates = event.data.candidates || [];
+                    state.voters = event.data.voters || [];
+                    rebuildAVLIndexes();
+                    if (state.currentStudent) {
+                        state.currentStudent = voterAVLIndex.search(state.currentStudent.studentId);
+                    }
+                    renderAllViews();
+                } else if (event.data && event.data.type === 'REQUEST_SYNC' && !useCloudSync) {
+                    syncChannel.postMessage({
+                        type: 'STATE_SYNC',
+                        categories: state.categories,
+                        candidates: state.candidates,
+                        voters: state.voters
+                    });
+                }
+            };
+        }
+
+        // =========================================================================
+        // 3. INPUT SANITIZATION & VALIDATION UTILITIES
+        // =========================================================================
+        function sanitizeText(str) {
+            if (typeof str !== 'string') return '';
+            return str.replace(/[<>]/g, '').trim();
+        }
+
+        function isValidStudentId(id) {
+            // Allows alphanumeric, dashes, underscores (3 to 25 chars)
+            return /^[a-zA-Z0-9_-]{3,25}$/.test(id);
+        }
+
+        // Deterministic hash for student password storage (with fallback if crypto.subtle is unavailable)
+        async function hashPassword(plain) {
+            const input = "DLSP_SALT_" + plain;
+            if (window.crypto && window.crypto.subtle) {
+                const encoder = new TextEncoder();
+                const data = encoder.encode(input);
+                const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+                return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+            let hash = 0;
+            for (let i = 0; i < input.length; i++) {
+                hash = ((hash << 5) - hash) + input.charCodeAt(i);
+                hash |= 0;
+            }
+            return 'h_' + Math.abs(hash).toString(16);
+        }
+
+        // =========================================================================
+        // 4. CUSTOM UI NOTIFICATIONS & CONFIRMATION DIALOGS (NO alert/confirm)
+        // =========================================================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const styles = {
+                success: 'bg-white border-emerald-300 text-emerald-900',
+                error: 'bg-white border-rose-400 text-rose-900',
+                info: 'bg-white border-pink-300 text-pink-950'
+            };
+            const icons = {
+                success: '💖',
+                error: '⚠️',
+                info: '🎀'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-2xl border-2 shadow-lg transform transition-all duration-300 translate-x-4 opacity-0 ${styles[type] || styles.info}`;
+            toast.innerHTML = `
+                <span class="text-lg shrink-0">${icons[type] || '🎀'}</span>
+                <p class="text-xs sm:text-sm font-medium leading-snug">${sanitizeText(message)}</p>
+            `;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-x-4', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-x-4');
+                setTimeout(() => toast.remove(), 300);
+            }, 3800);
+        }
+
+        function showConfirmModal(title, message, onConfirm) {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+
+            const okBtn = document.getElementById('confirm-ok-btn');
+            const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+            const cleanup = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                okBtn.onclick = null;
+                cancelBtn.onclick = null;
+            };
+
+            okBtn.onclick = () => {
+                cleanup();
+                onConfirm();
+            };
+            cancelBtn.onclick = cleanup;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        // =========================================================================
+        // 5. INITIALIZE FIREBASE & REAL-TIME SNAPSHOT LISTENERS
+        // =========================================================================
+        async function initSystem() {
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+            renderCppCode('AVLTree.h');
+            renderAllViews();
+
+            if (!firebaseConfig) {
+                useCloudSync = false;
+                updateSyncBadge(true, 'Instant Session Sync');
+                if (syncChannel) syncChannel.postMessage({ type: 'REQUEST_SYNC' });
+                return;
+            }
+
+            try {
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // RULE 3: Authenticate FIRST before attaching Firestore listeners
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                currentFirebaseUser = auth.currentUser;
+                if (currentFirebaseUser) {
+                    useCloudSync = true;
+                    updateSyncBadge(true, 'Live Cloud Sync');
+                    attachRealtimeListeners();
+                } else {
+                    useCloudSync = false;
+                    updateSyncBadge(true, 'Session Sync Active');
+                }
+            } catch (err) {
+                console.warn("Cloud sync fallback activated:", err);
+                useCloudSync = false;
+                updateSyncBadge(true, 'Session Sync Active');
+                if (syncChannel) syncChannel.postMessage({ type: 'REQUEST_SYNC' });
+            }
+        }
+
+        function updateSyncBadge(connected, label) {
+            const badge = document.getElementById('sync-status-badge');
+            if (!badge) return;
+            if (connected) {
+                badge.className = "inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full";
+                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>${label}`;
+            } else {
+                badge.className = "inline-flex items-center gap-1.5 text-[11px] font-medium text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-full";
+                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>${label}`;
+            }
+        }
+
+        function attachRealtimeListeners() {
+            if (!currentFirebaseUser) return;
+
+            // Listener 1: Election Categories
+            onSnapshot(getPublicCol('dlsp_categories'), (snapshot) => {
+                const cats = [];
+                snapshot.forEach(docSnap => {
+                    cats.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                // Sort in memory by creation timestamp (Rule 2: no orderBy in Firestore query)
+                cats.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+                state.categories = cats;
+                renderAllViews();
+            }, (error) => {
+                console.error("Categories sync error:", error);
+            });
+
+            // Listener 2: Candidates & Real-Time Vote Counts
+            onSnapshot(getPublicCol('dlsp_candidates'), (snapshot) => {
+                const cands = [];
+                candidateAVLIndex.clear();
+                snapshot.forEach(docSnap => {
+                    const data = { id: docSnap.id, ...docSnap.data() };
+                    cands.push(data);
+                    candidateAVLIndex.insert(data.id, data);
+                });
+                cands.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+                state.candidates = cands;
+                renderAllViews();
+            }, (error) => {
+                console.error("Candidates sync error:", error);
+            });
+
+            // Listener 3: Registered Student Voters & Their Ballot Status
+            onSnapshot(getPublicCol('dlsp_voters'), (snapshot) => {
+                const votersList = [];
+                voterAVLIndex.clear();
+                snapshot.forEach(docSnap => {
+                    const data = { studentId: docSnap.id, ...docSnap.data() };
+                    votersList.push(data);
+                    voterAVLIndex.insert(data.studentId, data);
+                });
+                state.voters = votersList;
+
+                // Keep currently logged-in student synced across devices
+                if (state.currentStudent) {
+                    const updated = voterAVLIndex.search(state.currentStudent.studentId);
+                    if (updated) {
+                        state.currentStudent = updated;
+                    } else {
+                        // Admin performed a factory reset while student was logged in
+                        state.currentStudent = null;
+                        showToast('Election data was reset by the Administrator.', 'info');
+                    }
+                }
+                renderAllViews();
+            }, (error) => {
+                console.error("Voters sync error:", error);
+            });
+        }
+
+        // =========================================================================
+        // 6. NAVIGATION & ROLE PORTAL SWITCHING
+        // =========================================================================
+        window.switchTab = function(tabName) {
+            state.activeTab = tabName;
+            ['voter', 'tally', 'admin'].forEach(t => {
+                const section = document.getElementById(`view-${t}`);
+                const btn = document.getElementById(`tab-${t}`);
+                if (t === tabName) {
+                    section.classList.remove('hidden');
+                    btn.className = "nav-tab flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-white text-rose-700 shadow-sm";
+                } else {
+                    section.classList.add('hidden');
+                    btn.className = "nav-tab flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all text-pink-800 hover:bg-white/60";
+                }
+            });
+            renderAllViews();
+        };
+
+        // =========================================================================
+        // 7. STUDENT VOTER AUTHENTICATION & BALLOT VOTING
+        // =========================================================================
+        window.setStudentAuthMode = function(mode) {
+            state.studentAuthMode = mode;
+            const loginBtn = document.getElementById('btn-mode-login');
+            const regBtn = document.getElementById('btn-mode-register');
+            const nameField = document.getElementById('student-name-field');
+            const submitText = document.getElementById('student-auth-btn-text');
+
+            if (mode === 'login') {
+                loginBtn.className = "py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-rose-700 shadow-sm transition";
+                regBtn.className = "py-2 rounded-xl text-xs sm:text-sm font-semibold text-pink-700 hover:text-rose-700 transition";
+                nameField.classList.add('hidden');
+                submitText.textContent = "Access Official Ballot";
+            } else {
+                regBtn.className = "py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-rose-700 shadow-sm transition";
+                loginBtn.className = "py-2 rounded-xl text-xs sm:text-sm font-semibold text-pink-700 hover:text-rose-700 transition";
+                nameField.classList.remove('hidden');
+                submitText.textContent = "Create Voter Account & Enter";
+            }
+        };
+
+        window.handleStudentAuth = async function(e) {
+            e.preventDefault();
+
+            const rawId = sanitizeText(document.getElementById('student-id-input').value).toUpperCase();
+            const password = document.getElementById('student-password-input').value;
+            const fullName = sanitizeText(document.getElementById('student-fullname').value);
+
+            if (!isValidStudentId(rawId)) {
+                showToast('Invalid Student ID format. Use 3–25 letters, numbers, or dashes.', 'error');
+                return;
+            }
+            if (!password || password.length < 4) {
+                showToast('Password must be at least 4 characters long.', 'error');
+                return;
+            }
+
+            const submitBtn = document.getElementById('student-auth-submit');
+            submitBtn.disabled = true;
+
+            try {
+                const pwHash = await hashPassword(password);
+
+                if (useCloudSync && currentFirebaseUser) {
+                    const voterRef = getPublicDoc('dlsp_voters', rawId);
+                    const existingSnap = await getDoc(voterRef);
+
+                    if (state.studentAuthMode === 'register') {
+                        if (existingSnap.exists()) {
+                            showToast('This Student ID is already registered. Please switch to Student Login.', 'error');
+                            submitBtn.disabled = false;
+                            return;
+                        }
+                        const newVoter = {
+                            studentId: rawId,
+                            fullName: fullName || `DLSP Student (${rawId})`,
+                            passwordHash: pwHash,
+                            votedCategories: {},
+                            registeredAt: Date.now()
+                        };
+                        await setDoc(voterRef, newVoter);
+                        state.currentStudent = newVoter;
+                        showToast(`Welcome, ${newVoter.fullName}! Account registered.`, 'success');
+                    } else {
+                        if (!existingSnap.exists()) {
+                            showToast('Student ID not found. Click "First-Time Register" to activate your ID.', 'error');
+                            submitBtn.disabled = false;
+                            return;
+                        }
+                        const voterData = existingSnap.data();
+                        if (voterData.passwordHash !== pwHash) {
+                            showToast('Incorrect password for this Student ID.', 'error');
+                            submitBtn.disabled = false;
+                            return;
+                        }
+                        state.currentStudent = { studentId: rawId, ...voterData };
+                        showToast(`Welcome back, ${state.currentStudent.fullName}!`, 'success');
+                    }
+                } else {
+                    // Instant Session Sync Mode
+                    const existingVoter = voterAVLIndex.search(rawId);
+                    if (state.studentAuthMode === 'register') {
+                        if (existingVoter) {
+                            showToast('This Student ID is already registered. Please switch to Student Login.', 'error');
+                            submitBtn.disabled = false;
+                            return;
+                        }
+                        const newVoter = {
+                            studentId: rawId,
+                            fullName: fullName || `DLSP Student (${rawId})`,
+                            passwordHash: pwHash,
+                            votedCategories: {},
+                            registeredAt: Date.now()
+                        };
+                        state.voters.push(newVoter);
+                        state.currentStudent = newVoter;
+                        broadcastLocalState();
+                        showToast(`Welcome, ${newVoter.fullName}! Account registered.`, 'success');
+                    } else {
+                        if (!existingVoter) {
+                            showToast('Student ID not found. Click "First-Time Register" to activate your ID.', 'error');
+                            submitBtn.disabled = false;
+                            return;
+                        }
+                        if (existingVoter.passwordHash !== pwHash) {
+                            showToast('Incorrect password for this Student ID.', 'error');
+                            submitBtn.disabled = false;
+                            return;
+                        }
+                        state.currentStudent = existingVoter;
+                        showToast(`Welcome back, ${state.currentStudent.fullName}!`, 'success');
+                    }
+                }
+
+                document.getElementById('student-auth-form').reset();
+                renderAllViews();
+            } catch (err) {
+                console.error("Student auth error:", err);
+                showToast('Authentication failed. Please try again.', 'error');
+            } finally {
+                submitBtn.disabled = false;
+            }
+        };
+
+        window.logoutStudent = function() {
+            state.currentStudent = null;
+            showToast('You have signed out of the voter portal.', 'info');
+            renderAllViews();
+        };
+
+        // Cast Vote (Atomic Firestore Transaction or Immediate Session Sync)
+        window.castStudentVote = function(categoryId, candidateId) {
+            if (!state.currentStudent) {
+                showToast('Please sign in first to vote.', 'error');
+                return;
+            }
+
+            const category = state.categories.find(c => c.id === categoryId);
+            const candidate = candidateAVLIndex.search(candidateId);
+
+            if (!category || !candidate) {
+                showToast('This candidate or category is no longer available.', 'error');
+                return;
+            }
+
+            if (state.currentStudent.votedCategories && state.currentStudent.votedCategories[categoryId]) {
+                showToast(`You have already voted for ${category.name}.`, 'error');
+                return;
+            }
+
+            showConfirmModal(
+                'Confirm Your Official Vote',
+                `Cast your vote for "${candidate.name}" under ${category.name}? This action cannot be undone.`,
+                async () => {
+                    try {
+                        if (useCloudSync && currentFirebaseUser) {
+                            const voterRef = getPublicDoc('dlsp_voters', state.currentStudent.studentId);
+                            const candRef = getPublicDoc('dlsp_candidates', candidateId);
+                            const catRef = getPublicDoc('dlsp_categories', categoryId);
+
+                            await runTransaction(db, async (transaction) => {
+                                const voterDoc = await transaction.get(voterRef);
+                                const candDoc = await transaction.get(candRef);
+                                const catDoc = await transaction.get(catRef);
+
+                                if (!voterDoc.exists()) throw new Error("Voter record missing.");
+                                if (!catDoc.exists() || !candDoc.exists()) throw new Error("Candidate or category was removed.");
+
+                                const vData = voterDoc.data();
+                                const votedMap = vData.votedCategories || {};
+                                if (votedMap[categoryId]) {
+                                    throw new Error("You have already cast a vote in this category.");
+                                }
+
+                                const currentVotes = Number(candDoc.data().votes || 0);
+                                votedMap[categoryId] = candidateId;
+
+                                transaction.update(candRef, { votes: currentVotes + 1 });
+                                transaction.update(voterRef, { votedCategories: votedMap });
+                            });
+                        } else {
+                            // Session Sync Atomic Update
+                            const candObj = state.candidates.find(c => c.id === candidateId);
+                            const voterObj = state.voters.find(v => v.studentId === state.currentStudent.studentId);
+                            if (!candObj || !voterObj) throw new Error("Record missing.");
+                            if (voterObj.votedCategories && voterObj.votedCategories[categoryId]) {
+                                throw new Error("You have already cast a vote in this category.");
+                            }
+                            candObj.votes = Number(candObj.votes || 0) + 1;
+                            voterObj.votedCategories = voterObj.votedCategories || {};
+                            voterObj.votedCategories[categoryId] = candidateId;
+                            state.currentStudent = voterObj;
+                            broadcastLocalState();
+                        }
+
+                        showToast(`Vote recorded for ${candidate.name}!`, 'success');
+                    } catch (err) {
+                        console.error("Vote transaction error:", err);
+                        showToast(err.message || 'Failed to record vote.', 'error');
+                    }
+                }
+            );
+        };
+
+        // =========================================================================
+        // 8. ADMIN CONTROLS (LOGIN, ADD/DELETE CATEGORY & CANDIDATE, RESET)
+        // =========================================================================
+        window.handleAdminLogin = function(e) {
+            e.preventDefault();
+            const input = document.getElementById('admin-password-input').value;
+            if (input === ADMIN_SECRET) {
+                state.isAdminUnlocked = true;
+                document.getElementById('admin-password-input').value = '';
+                showToast('Admin Dashboard unlocked.', 'success');
+                renderAllViews();
+            } else {
+                showToast('Access Denied: Incorrect administrator password.', 'error');
+            }
+        };
+
+        window.lockAdmin = function() {
+            state.isAdminUnlocked = false;
+            showToast('Admin Dashboard locked.', 'info');
+            renderAllViews();
+        };
+
+        window.handleAddCategory = async function(e) {
+            e.preventDefault();
+            if (!state.isAdminUnlocked) return;
+
+            const nameInput = document.getElementById('new-category-name');
+            const name = sanitizeText(nameInput.value);
+
+            if (!name) {
+                showToast('Category title cannot be empty.', 'error');
+                return;
+            }
+
+            // Prevent duplicate category titles (case-insensitive)
+            const duplicate = state.categories.some(c => c.name.toLowerCase() === name.toLowerCase());
+            if (duplicate) {
+                showToast('A category with this title already exists.', 'error');
+                return;
+            }
+
+            try {
+                const catId = 'cat_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6);
+                const newCat = { id: catId, name, createdAt: Date.now() };
+
+                if (useCloudSync && currentFirebaseUser) {
+                    await setDoc(getPublicDoc('dlsp_categories', catId), {
+                        name: newCat.name,
+                        createdAt: newCat.createdAt
+                    });
+                } else {
+                    state.categories.push(newCat);
+                    broadcastLocalState();
+                }
+
+                nameInput.value = '';
+                showToast(`Category "${name}" added!`, 'success');
+            } catch (err) {
+                console.error("Add category error:", err);
+                showToast('Error adding category.', 'error');
+            }
+        };
+
+        window.deleteCategory = function(categoryId) {
+            if (!state.isAdminUnlocked) return;
+            const cat = state.categories.find(c => c.id === categoryId);
+            if (!cat) return;
+
+            showConfirmModal(
+                'Delete Category?',
+                `Delete "${cat.name}" and all candidates under it? This updates all devices immediately.`,
+                async () => {
+                    try {
+                        if (useCloudSync && currentFirebaseUser) {
+                            const relatedCandidates = state.candidates.filter(c => c.categoryId === categoryId);
+                            for (const cand of relatedCandidates) {
+                                await deleteDoc(getPublicDoc('dlsp_candidates', cand.id));
+                            }
+                            await deleteDoc(getPublicDoc('dlsp_categories', categoryId));
+                        } else {
+                            state.candidates = state.candidates.filter(c => c.categoryId !== categoryId);
+                            state.categories = state.categories.filter(c => c.id !== categoryId);
+                            broadcastLocalState();
+                        }
+                        showToast(`Category "${cat.name}" removed.`, 'info');
+                    } catch (err) {
+                        console.error("Delete category error:", err);
+                        showToast('Failed to delete category.', 'error');
+                    }
+                }
+            );
+        };
+
+        window.handleAddCandidate = async function(e) {
+            e.preventDefault();
+            if (!state.isAdminUnlocked) return;
+
+            const catSelect = document.getElementById('candidate-category-select');
+            const nameInput = document.getElementById('new-candidate-name');
+            const partyInput = document.getElementById('new-candidate-party');
+
+            const categoryId = catSelect.value;
+            const name = sanitizeText(nameInput.value);
+            const party = sanitizeText(partyInput.value) || 'Independent';
+
+            if (!categoryId) {
+                showToast('Please select or create a category first.', 'error');
+                return;
+            }
+            if (!name) {
+                showToast('Candidate name is required.', 'error');
+                return;
+            }
+
+            // Prevent duplicate candidate name in the same category
+            const dup = state.candidates.some(
+                c => c.categoryId === categoryId && c.name.toLowerCase() === name.toLowerCase()
+            );
+            if (dup) {
+                showToast('This candidate is already listed under the selected category.', 'error');
+                return;
+            }
+
+            try {
+                const candId = 'cand_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6);
+                const newCand = {
+                    id: candId,
+                    categoryId,
+                    name,
+                    party,
+                    votes: 0,
+                    createdAt: Date.now()
+                };
+
+                if (useCloudSync && currentFirebaseUser) {
+                    await setDoc(getPublicDoc('dlsp_candidates', candId), {
+                        categoryId: newCand.categoryId,
+                        name: newCand.name,
+                        party: newCand.party,
+                        votes: 0,
+                        createdAt: newCand.createdAt
+                    });
+                } else {
+                    state.candidates.push(newCand);
+                    broadcastLocalState();
+                }
+
+                nameInput.value = '';
+                partyInput.value = '';
+                showToast(`Candidate "${name}" added to ballot!`, 'success');
+            } catch (err) {
+                console.error("Add candidate error:", err);
+                showToast('Error adding candidate.', 'error');
+            }
+        };
+
+        window.deleteCandidate = function(candidateId) {
+            if (!state.isAdminUnlocked) return;
+            const cand = candidateAVLIndex.search(candidateId);
+            if (!cand) return;
+
+            showConfirmModal(
+                'Remove Candidate?',
+                `Remove "${cand.name}" from the election ballot?`,
+                async () => {
+                    try {
+                        if (useCloudSync && currentFirebaseUser) {
+                            await deleteDoc(getPublicDoc('dlsp_candidates', candidateId));
+                        } else {
+                            state.candidates = state.candidates.filter(c => c.id !== candidateId);
+                            broadcastLocalState();
+                        }
+                        showToast(`Candidate "${cand.name}" removed.`, 'info');
+                    } catch (err) {
+                        console.error("Delete candidate error:", err);
+                        showToast('Failed to remove candidate.', 'error');
+                    }
+                }
+            );
+        };
+
+        window.confirmFactoryReset = function() {
+            if (!state.isAdminUnlocked) return;
+
+            showConfirmModal(
+                'Factory Reset Entire Election?',
+                'WARNING: This will permanently erase ALL categories, candidates, votes, and registered voter records across ALL devices, returning the system to its blank initial state.',
+                async () => {
+                    try {
+                        showToast('Resetting election database...', 'info');
+                        
+                        if (useCloudSync && currentFirebaseUser) {
+                            const [catSnap, candSnap, voterSnap] = await Promise.all([
+                                getDocs(getPublicCol('dlsp_categories')),
+                                getDocs(getPublicCol('dlsp_candidates')),
+                                getDocs(getPublicCol('dlsp_voters'))
+                            ]);
+
+                            const deletePromises = [];
+                            catSnap.forEach(d => deletePromises.push(deleteDoc(d.ref)));
+                            candSnap.forEach(d => deletePromises.push(deleteDoc(d.ref)));
+                            voterSnap.forEach(d => deletePromises.push(deleteDoc(d.ref)));
+
+                            await Promise.all(deletePromises);
+                        }
+
+                        state.categories = [];
+                        state.candidates = [];
+                        state.voters = [];
+                        state.currentStudent = null;
+                        broadcastLocalState();
+                        showToast('System completely reset to initial blank state!', 'success');
+                    } catch (err) {
+                        console.error("Factory reset error:", err);
+                        showToast('Error occurred during system reset.', 'error');
+                    }
+                }
+            );
+        };
+
+        // =========================================================================
+        // 9. DYNAMIC UI RENDERING ENGINE
+        // =========================================================================
+        function renderAllViews() {
+            renderVoterPortal();
+            renderPublicTallyPortal();
+            renderAdminPortal();
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+        }
+    }
+    return true;
+}`,
+
+            'main.cpp': `#include "VotingSystem.h"
+#include <iostream>
+#include <limits>
+#include <string>
+
+void clearInputBuffer() {
+    std::cin.clear();
+    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\\n');
+}
+
+int main() {
+    VotingSystem dlspSystem;
+    int choice = 0;
+
+    while (true) {
+        std::cout << "\\n==============================================\\n"
+                  << " Dalubhasaan ng Lunsod ng San Pablo (DLSP)\\n"
+                  << " Official AVL-Indexed Voting System (C++17)\\n"
+                  << "==============================================\\n"
+                  << "1. Student Voter Login & Vote\\n"
+                  << "2. View Public Live Tally\\n"
+                  << "3. Admin Console (Password Protected)\\n"
+                  << "4. Exit\\n"
+                  << "Select option: ";
+
+        if (!(std::cin >> choice)) {
+            clearInputBuffer();
+            std::cout << "[Error] Invalid numeric input.\\n";
+            continue;
+        }
+        clearInputBuffer();
+
+        if (choice == 1) {
+            std::string id, pw, candId;
+            std::cout << "Enter Student ID: ";
+            std::getline(std::cin, id);
+            std::cout << "Enter Password: ";
+            std::getline(std::cin, pw);
+
+            if (!dlspSystem.registerOrLoginStudent(id, pw)) {
+                std::cout << "[Access Denied] Invalid credentials or ID format.\\n";
+                continue;
+            }
+            dlspSystem.displayLiveTally();
+            std::cout << "Enter Candidate ID to vote: ";
+            std::getline(std::cin, candId);
+
+            if (dlspSystem.castVote(id, candId)) {
+                std::cout << "[Success] Your vote has been recorded!\\n";
+            } else {
+                std::cout << "[Blocked] Invalid Candidate ID or already voted in this category.\\n";
+            }
+        } else if (choice == 2) {
+            dlspSystem.displayLiveTally();
+        } else if (choice == 3) {
+            std::string pass;
+            std::cout << "Enter Admin Password: ";
+            std::getline(std::cin, pass);
+
+            if (!dlspSystem.authenticateAdmin(pass)) {
+                std::cout << "[Error] Incorrect Admin Password.\\n";
+                continue;
+            }
+
+            std::cout << "\\n--- ADMIN MENU ---\\n"
+                      << "1. Add Category\\n2. Add Candidate\\n3. Factory Reset\\nChoice: ";
+            int adminChoice = 0;
+            if (!(std::cin >> adminChoice)) { clearInputBuffer(); continue; }
+            clearInputBuffer();
+
+            if (adminChoice == 1) {
+                std::string cat;
+                std::cout << "New Category Title: ";
+                std::getline(std::cin, cat);
+                std::cout << (dlspSystem.addCategory(cat) ? "[Added]\\n" : "[Failed]\\n");
+            } else if (adminChoice == 2) {
+                std::string id, cat, name, party;
+                std::cout << "Candidate ID: "; std::getline(std::cin, id);
+                std::cout << "Category: "; std::getline(std::cin, cat);
+                std::cout << "Full Name: "; std::getline(std::cin, name);
+                std::cout << "Partylist: "; std::getline(std::cin, party);
+                std::cout << (dlspSystem.addCandidate(id, cat, name, party) ? "[Added]\\n" : "[Failed]\\n");
+            } else if (adminChoice == 3) {
+                dlspSystem.factoryReset();
+                std::cout << "[Reset Complete] System restored to blank initial state.\\n";
+            }
+        } else if (choice == 4) {
+            break;
+        }
+    }
+    return 0;
+}`,
+
+            'BUILD.md': `# DLSP Voting System — Compilation & Technical Defense Notes
+
+## 1. Build Instructions (C++17 Standard)
+Ensure \`AVLTree.h\`, \`Entities.h\`, \`VotingSystem.h\`, \`VotingSystem.cpp\`, and \`main.cpp\` are in the same directory, then compile using \`g++\` with strict warning flags:
+
+\`\`\`bash
+g++ -std=c++17 -O2 -Wall -Wextra -pedantic main.cpp VotingSystem.cpp -o dlsp_voting
+./dlsp_voting
+\`\`\`
+
+## 2. Algorithmic Complexity & Data Structure Guarantees
+- **AVL Tree Self-Balancing BST:** Maintains height balance factor \`|height(left) - height(right)| <= 1\` via LL, RR, LR, and RL rotations.
+- **Lookup & Insertion:** Strictly **O(log n)** worst-case time complexity even under high-volume simultaneous student registrations.
+- **Memory Safety:** Uses C++17 \`std::unique_ptr\` smart pointers inside \`AVLTree<K, V>\`, guaranteeing automatic recursive deallocation with zero memory leaks.
+- **Input & File Resilience:** Uses \`std::getline\` with stream buffer sanitization to prevent buffer overflows and infinite input loops, plus \`try/catch\` guards when parsing persistent disk records.`
+        };
+
+        let activeCppFile = 'AVLTree.h';
+
+        window.toggleCppModal = function(open) {
+            if (!state.isAdminUnlocked) {
+                showToast('Admin authentication required.', 'error');
+                return;
+            }
+            const modal = document.getElementById('cpp-source-modal');
+            if (open) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                renderCppCode(activeCppFile);
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        };
+
+        window.selectCppFile = function(fileName) {
+            activeCppFile = fileName;
+            document.querySelectorAll('.cpp-tab').forEach(btn => {
+                if (btn.textContent.trim() === fileName) {
+                    btn.className = "cpp-tab px-3 py-1.5 rounded-xl text-xs font-mono font-semibold bg-rose-600 text-white";
+                } else {
+                    btn.className = "cpp-tab px-3 py-1.5 rounded-xl text-xs font-mono font-semibold bg-white text-pink-800 border border-pink-200";
+                }
+            });
+            renderCppCode(fileName);
+        };
+
+        function renderCppCode(fileName) {
+            const viewer = document.getElementById('cpp-code-viewer');
+            if (viewer) {
+                viewer.textContent = CPP_FILES[fileName] || '';
+            }
+        }
+
+        window.copyCurrentCppCode = function() {
+            const code = CPP_FILES[activeCppFile] || '';
+            const textarea = document.createElement('textarea');
+            textarea.value = code;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast(`Copied ${activeCppFile} to clipboard!`, 'success');
+        };
+
+        // Boot Application on Window Load
+        window.addEventListener('DOMContentLoaded', initSystem);
+    </script>
+</body>
+</html>
